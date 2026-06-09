@@ -1,0 +1,23 @@
+[sources.server_logs]
+type = "file"
+include = ["/d/log"]
+read_from = "beginning"
+
+# Optional: Add metadata to know which server the log came from
+[transforms.add_metadata]
+type = "remap"
+inputs = ["server_logs"]
+source = '''
+.server_hostname = get_hostname!()
+.pipeline_stage = "agent"
+'''
+
+[sinks.kafka_out]
+type = "kafka"
+inputs = ["add_metadata"]
+bootstrap_servers = "127.0.0.1:9092" # Point to your Kafka instance
+topic = "server-logs-raw"
+compression = "gzip" # Saves massive network bandwidth
+
+  [sinks.kafka_out.encoding]
+  codec = "json" # Send logs to Kafka structured as JSON
